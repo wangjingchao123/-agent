@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>太极安全卫士 · 个体化运动风险评估</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assistant.css" />
+  <link rel="stylesheet" href="voice.css" />
+  <link rel="stylesheet" href="advanced.css" />
+  <script type="module">
+    import { PoseLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/+esm';
+    window.PoseLandmarker = PoseLandmarker; window.FilesetResolver = FilesetResolver;
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">太</span><div><strong>太极安全卫士</strong><small>为每个人找到更安全的动作</small></div></div>
+      <div class="top-actions"><button id="elderlyMode" class="elderly-toggle" type="button">大字模式</button><div class="privacy"><span class="dot"></span> 本地处理 · 视频不上传</div></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">PERSONALIZED MOVEMENT SAFETY</p>
+          <h1>不评判动作像不像，<br><em>只关心你练得安不安全。</em></h1>
+          <p class="hero-copy">先了解你的身体，再评估一组动作。系统会结合健康基线和骨骼数据，给出可解释、可执行的风险提示。</p>
+          <div class="hero-pills"><span>个体化基线</span><span>骨骼量化</span><span>家庭关怀</span></div>
+        </div>
+        <div class="hero-figure"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="figure-person">☯</div><span class="float-tag tag-knee">膝关节保护</span><span class="float-tag tag-balance">平衡稳定性</span></div>
+      </section>
+
+      <div class="stepper"><div class="step active" data-step="1"><b>01</b><span>建立健康基线</span></div><i></i><div class="step" data-step="2"><b>02</b><span>完成动作评估</span></div><i></i><div class="step" data-step="3"><b>03</b><span>查看安全报告</span></div></div>
+
+      <section id="baseline" class="panel active-panel">
+        <div class="panel-heading"><div><p class="section-kicker">STEP 01 / BASELINE</p><h2>先告诉我，你的身体情况</h2><p>信息只保存在当前浏览器，用来调整风险阈值。</p></div><div class="heading-actions"><button id="speakBaseline" class="outline voice-read" type="button">🔊 播报填写提示</button><span class="shield">♢</span></div></div>
+        <div class="form-grid">
+          <label>称呼<div class="input-with-voice"><input id="userName" type="text" value="王阿姨" placeholder="例如：王阿姨" /><button class="field-mic" type="button" data-target="userName" aria-label="语音输入称呼"><span class="mic-glyph">●</span><small>说话</small></button></div></label>
+          <label>年龄<div class="input-with-voice"><input id="userAge" type="number" value="63" min="40" max="100" /><button class="field-mic" type="button" data-target="userAge" aria-label="语音输入年龄"><span class="mic-glyph">●</span><small>说话</small></button></div></label>
+        </div>
+        <div id="baselineVoiceStatus" class="baseline-voice-status">点击“说话”后，请允许浏览器使用麦克风，再说出称呼或年龄。</div>
+        <div class="question"><h3>你目前最需要留意哪些部位？<small>可多选</small></h3><div class="choice-grid" id="conditionChoices"><button data-key="knee" class="choice selected"><span>◌</span>膝关节旧伤</button><button data-key="back" class="choice"><span>〰</span>腰背容易酸</button><button data-key="balance" class="choice"><span>◒</span>平衡能力较弱</button><button data-key="shoulder" class="choice"><span>⌁</span>肩颈不舒服</button><button data-key="hip" class="choice"><span>◈</span>髋部不适</button><button data-key="ankle" class="choice"><span>⌁</span>踝关节不稳</button><button data-key="none" class="choice"><span>✓</span>没有明显不适</button></div></div>
+        <div class="question"><h3>平时运动频率</h3><div class="frequency" id="frequency"><button data-value="low">偶尔</button><button data-value="mid" class="selected">每周 2–3 次</button><button data-value="high">几乎每天</button></div></div>
+        <div class="notice"><span>ⓘ</span><div><strong>安全提醒</strong><p>本工具用于运动风险提示，不替代医生或康复治疗师的诊断。若动作引起疼痛，请立即停止。</p></div></div>
+        <button id="toAssess" class="primary full">保存基线，开始动作评估 <span>→</span></button>
+      </section>
+
+      <section id="assessment" class="panel hidden">
+        <div class="preflight" id="preflight"><div><strong>开始前先检查环境</strong><span id="preflightStatus">请确保全身入镜、光线充足，并准备一把稳固的椅子备用。</span></div><button id="runPreflight" class="outline" type="button">检查环境</button></div>
+        <div class="panel-heading"><div><p class="section-kicker">STEP 02 / MOVEMENT CHECK</p><h2>完成一段舒缓的太极动作</h2><p>站在镜头前约 2 米处，保持全身入镜，缓慢完成一次“云手”或下蹲转移。</p></div><span class="live-badge"><span></span>本地检测</span></div>
+        <div class="camera-layout"><div class="camera-card"><video id="camera" autoplay muted playsinline></video><canvas id="poseCanvas"></canvas><div class="scan-grid"></div><div class="guide-frame"><span></span><span></span><span></span><span></span><b>请保持全身在框内</b></div><div class="camera-hud hud-top"><span class="hud-brand">SAFETY VISION <i></i></span><span id="hudFps">30 FPS</span><span id="hudLocal">LOCAL</span></div><div class="camera-hud hud-bottom"><span id="poseQuality">● 等待人体入镜</span><span id="hudConfidence">置信度 --</span><span id="hudLatency">延迟 --</span></div><div id="cameraPlaceholder" class="camera-placeholder"><div class="camera-icon">◉</div><strong>摄像头尚未开启</strong><span>你也可以直接使用右侧的演示动作</span></div><div class="camera-overlay"><span id="trackingStatus">等待开始</span><span id="timer">00:00</span></div></div><div class="control-card"><div class="mode-tabs"><button class="mode selected" data-mode="demo">演示动作</button><button class="mode" data-mode="camera">电脑摄像头</button></div><div id="cameraPicker" class="camera-picker hidden-picker"><label for="cameraDevice">选择电脑摄像头</label><select id="cameraDevice"><option value="">正在查找摄像头…</option></select><button id="refreshCameras" class="text-button" type="button">刷新摄像头列表</button></div><div class="vision-status"><div class="status-dot"></div><div><strong id="visionTitle">等待视觉系统启动</strong><span id="visionSub">选择模式后开始检测</span></div><b id="visionMode">DEMO</b></div><div class="metric-preview"><div class="metric-ring"><span id="liveRisk">--</span><small>风险提示</small></div><div><strong id="liveMessage">准备好后开始</strong><p id="liveSub">演示模式会生成一组可解释的骨骼数据。</p></div></div><div class="quality-checks"><div><span class="check-icon" id="checkPerson">○</span><span>人体完整入镜</span><b id="checkPersonText">待检测</b></div><div><span class="check-icon" id="checkLight">○</span><span>光线与画面</span><b id="checkLightText">待检测</b></div><div><span class="check-icon" id="checkStable">○</span><span>姿态稳定性</span><b id="checkStableText">待检测</b></div></div><div class="mini-bars"><div><span>膝关节负担</span><b><i id="barKnee"></i></b></div><div><span>躯干稳定性</span><b><i id="barBack"></i></b></div><div><span>平衡控制</span><b><i id="barBalance"></i></b></div></div><button id="startAssessment" class="primary full">开始 20 秒评估 <span>▶</span></button><button id="stopCamera" class="text-button">开启摄像头</button><div id="modelStatus" class="model-status">首次使用电脑摄像头会加载本地姿态模型。</div></div></div>
+        <button id="painStop" class="pain-stop-fixed" type="button">✋ 我感觉疼痛，立即停止</button><div class="live-replay"><div><strong>实时错误热区</strong><span>每次关键点传入后更新</span></div><canvas id="liveReplayCanvas" width="720" height="420"></canvas></div><div class="privacy-strip"><span>⌁</span> 摄像头画面只在本地浏览器预览；接入姿态模型后仍可保持本地分析，关闭页面后不会保存。</div>
+      </section>
+
+      <section id="report" class="panel hidden">
+        <div class="report-top"><div><p class="section-kicker">STEP 03 / SAFETY REPORT</p><h2><span id="reportName">王阿姨</span>，这次练习的安全报告</h2><p id="reportTime">第 1 次练习 · 刚刚完成 · 基于本次动作和健康基线生成</p></div><div class="report-actions"><button id="speakReport" class="outline voice-read" type="button">🔊 播报报告</button><button id="restart" class="outline">开始下一次</button></div></div>
+        <div class="report-summary"><div class="risk-score"><div class="score-circle"><strong id="score">72</strong><span>/ 100</span></div><div><span id="riskLabel" class="risk-pill attention">需要留意</span><h3 id="summaryTitle">整体可完成，但膝关节负担偏高</h3><p id="summaryCopy">检测到下蹲阶段膝关节角度较深，并伴随轻微内扣趋势。结合你的膝关节旧伤，建议先调整幅度。</p></div></div><div class="report-legend"><span><i class="green"></i>安全范围</span><span><i class="amber"></i>需要留意</span><span><i class="red"></i>建议停止</span></div></div>
+        <div class="risk-grid"><article class="risk-card amber"><div class="risk-card-head"><span class="risk-icon">⌞</span><span class="risk-pill attention">需要留意</span></div><h3>膝关节负担</h3><p>下蹲角度约 <b id="kneeAngle">108°</b>，膝盖内扣趋势持续 1.4 秒。</p><div class="progress"><i id="kneeProgress"></i></div><small>建议：下蹲幅度减少约三分之一</small></article><article class="risk-card green"><div class="risk-card-head"><span class="risk-icon">↝</span><span class="risk-pill safe">安全范围</span></div><h3>腰背稳定性</h3><p>躯干前倾约 <b>12°</b>，未发现连续性异常。</p><div class="progress"><i style="width:28%"></i></div><small>保持当前速度，避免突然弯腰</small></article><article class="risk-card green"><div class="risk-card-head"><span class="risk-icon">◒</span><span class="risk-pill safe">安全范围</span></div><h3>平衡控制</h3><p>重心横向偏移 <b>4.2cm</b>，左右差异较小。</p><div class="progress"><i style="width:22%"></i></div><small>转移重心时可再慢一些</small></article></div>
+        <section class="error-replay"><div class="replay-heading"><div><span class="section-kicker">MOVEMENT REPLAY / ERROR MAP</span><h3>错误动作返图与标识</h3><p>红色标记表示需要优先调整的动作位置，返图仅用于运动提示。</p></div><span class="replay-badge">⌁ 本地生成</span></div><div class="replay-layout"><div class="replay-image"><canvas id="errorCanvas" width="720" height="420"></canvas><div class="replay-corner">FRAME <span id="errorFrame">08.4s</span></div></div><div class="error-legend"><div class="error-item"><i class="error-dot"></i><div><strong>膝关节角度偏深</strong><p>建议减少下蹲幅度约三分之一</p></div></div><div class="error-item"><i class="error-dot"></i><div><strong>膝盖方向出现内扣</strong><p>保持膝盖与脚尖朝向一致</p></div></div><div class="error-item safe-item"><i class="safe-dot"></i><div><strong>腰背与平衡</strong><p>当前未发现连续性异常</p></div></div><button id="speakErrors" class="outline">🔊 播报标记说明</button></div></div></section>
+        <div class="recommendation"><div class="rec-icon">✦</div><div><span class="section-kicker">下一次练习建议</span><h3>把“深蹲”改成“半蹲”，先保护膝盖</h3><p>保持脚尖与膝盖方向一致，动作幅度控制在舒适范围。如果出现疼痛，请停止练习并咨询专业人士。</p></div><button class="outline">查看替代动作</button></div>
+        <div class="family-share"><div><strong>让家人也安心</strong><p>生成一张简洁的安全报告卡，分享给子女或照护者。</p></div><button id="shareBtn" class="secondary">分享给家人 <span>↗</span></button></div>
+      </section>
+
+      <section id="assistant" class="assistant-panel" aria-label="太极安全语音助手">
+        <div class="assistant-head"><div class="assistant-avatar">☯</div><div><strong>太极安全助手</strong><p>可以问我：为什么要注意膝盖？下一次怎么练？</p></div><span class="assistant-local">本地语音</span></div>
+        <div id="chatLog" class="chat-log"><div class="chat-msg bot">你好，我会用简单的话解释你的风险报告。你可以直接输入问题，或按住麦克风说话。</div></div>
+        <div class="quick-questions"><button data-question="为什么要注意膝盖？">为什么要注意膝盖？</button><button data-question="下一次应该怎么练？">下一次应该怎么练？</button><button data-question="这是不是诊断结果？">这是不是诊断结果？</button></div>
+        <div class="chat-input"><button id="micBtn" class="mic" title="开始语音输入">🎙</button><input id="chatInput" placeholder="输入你想了解的问题…" /><button id="sendChat" class="send">发送</button></div>
+        <div class="voice-hint" id="voiceHint">语音输入和朗读均在当前浏览器完成，不上传录音。</div>
+      </section>
+      <div id="manualControls" class="manual-controls"><button id="endAssessment" class="end-assessment full" type="button" disabled>结束本次评估 <span>■</span></button><div id="assessmentDuration" class="assessment-duration">本次运动由你决定时长 · 00:00</div></div>
+    </main>
+    <footer>太极安全卫士 · 运动风险提示工具 <span>v0.3 真实姿态识别原型</span></footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
